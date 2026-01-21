@@ -14,6 +14,7 @@ export default defineConfig({
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/anomalyco/opencode' },
 				{ icon: 'discord', label: 'Discord', href: 'https://opencode.ai/discord' }
 			],
+			expressiveCode: false,
 			sidebar: [
 				{
 					label: '快速开始',
@@ -27,12 +28,8 @@ export default defineConfig({
 					items: [
 						{ label: 'TUI', slug: 'usage/tui' },
 						{ label: 'CLI', slug: 'usage/cli' },
-						{ label: 'Web', slug: 'usage/web' },
-						{ label: 'IDE', slug: 'usage/ide' },
 						{ label: 'Zen', slug: 'usage/zen' },
 						{ label: '分享', slug: 'usage/share' },
-						{ label: 'GitHub集成', slug: 'usage/github' },
-						{ label: 'GitLab集成', slug: 'usage/gitlab' },
 					],
 				},
 				{
@@ -40,30 +37,15 @@ export default defineConfig({
 					items: [
 						{ label: '基础配置', slug: 'config' },
 						{ label: '提供商', slug: 'providers' },
-						{ label: '网络', slug: 'network' },
-						{ label: '企业版', slug: 'enterprise' },
-						{ label: '故障排除', slug: 'troubleshooting' },
 					],
 				},
 				{
 					label: '高级配置',
 					items: [
 						{ label: '工具', slug: 'configure/tools' },
-						{ label: '规则', slug: 'configure/rules' },
 						{ label: '代理', slug: 'configure/agents' },
-						{ label: '模型', slug: 'configure/models' },
 						{ label: '主题', slug: 'configure/themes' },
 						{ label: '快捷键', slug: 'configure/keybinds' },
-						{ label: '命令', slug: 'configure/commands' },
-					],
-				},
-				{
-					label: '开发',
-					items: [
-						{ label: 'SDK', slug: 'develop/sdk' },
-						{ label: '服务器', slug: 'develop/server' },
-						{ label: '插件', slug: 'develop/plugins' },
-						{ label: '生态系统', slug: 'develop/ecosystem' },
 					],
 				},
 			],
