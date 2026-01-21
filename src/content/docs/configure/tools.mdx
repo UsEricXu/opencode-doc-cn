@@ -1,0 +1,280 @@
+---
+title: 工具
+description: 管理LLM可以使用的工具
+---
+
+# 工具
+
+管理LLM可以使用的工具。
+
+您可以通过`tools`选项管理LLM可以使用的工具。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "tools": {
+    "write": false,
+    "bash": false
+  }
+}
+```
+
+---
+
+## 内置工具
+
+OpenCode包含以下内置工具：
+
+### 文件操作工具
+
+- **write**：创建新文件
+- **edit**：编辑现有文件
+- **read**：读取文件内容
+- **glob**：搜索文件模式
+- **grep**：在文件中搜索内容
+
+### 系统交互工具
+
+- **bash**：执行shell命令
+- **undo**：撤销文件更改
+- **redo**：重做文件更改
+
+### 网络工具
+
+- **webfetch**：获取网页内容
+- **codesearch**：搜索编程相关内容
+
+### 开发工具
+
+- **todo**：管理任务列表
+- **task**：启动专门的代理任务
+
+---
+
+## 工具配置
+
+### 全局禁用
+
+完全禁用特定工具：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "tools": {
+    "write": false,
+    "bash": false,
+    "webfetch": false
+  }
+}
+```
+
+### 代理级别配置
+
+为特定代理配置工具访问：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agent": {
+    "readonly": {
+      "tools": {
+        "write": false,
+        "edit": false,
+        "bash": false
+      }
+    }
+  }
+}
+```
+
+### 通配符模式
+
+使用通配符禁用多个工具：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "tools": {
+    "*": false,
+    "read": true,
+    "grep": true
+  }
+}
+```
+
+---
+
+## 工具权限控制
+
+### ask模式
+
+要求用户批准工具执行：
+
+```json
+{
+  "tools": {
+    "bash": "ask",
+    "edit": "ask"
+  }
+}
+```
+
+当工具设置为`ask`时，每次使用前都会提示用户确认。
+
+### deny模式
+
+完全禁用工具：
+
+```json
+{
+  "tools": {
+    "webfetch": "deny"
+  }
+}
+```
+
+设置为`deny`的工具不会在UI中显示，也无法被模型调用。
+
+---
+
+## MCP服务器工具
+
+Model Context Protocol (MCP)服务器提供额外工具：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "filesystem": {
+      "enabled": true
+    },
+    "github": {
+      "enabled": true
+    }
+  }
+}
+```
+
+---
+
+## 自定义工具
+
+您可以创建自定义工具并扩展OpenCode功能：
+
+### JavaScript工具
+
+在`.opencode/tools/`中创建JavaScript文件：
+
+```javascript
+// .opencode/tools/my-tool.js
+export default {
+  name: "my-tool",
+  description: "我的自定义工具",
+  async execute(args) {
+    // 工具逻辑
+    return { result: "工具执行结果" };
+  }
+}
+```
+
+### 配置自定义工具
+
+在配置中注册工具：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "tools": {
+    "my-tool": {
+      "enabled": true,
+      "options": {
+        "timeout": 30000
+      }
+    }
+  }
+}
+```
+
+---
+
+## 工具最佳实践
+
+### 1. 最小权限原则
+
+只启用必要的工具，特别是在受限环境中：
+
+```json
+{
+  "agent": {
+    "untrusted": {
+      "tools": {
+        "write": false,
+        "bash": false
+      }
+    }
+  }
+}
+```
+
+### 2. 任务特定配置
+
+根据代理任务配置不同工具集：
+
+```json
+{
+  "agent": {
+    "planner": {
+      "tools": {
+        "read": true,
+        "glob": true,
+        "grep": true,
+        "write": false,
+        "bash": false
+      }
+    },
+    "implementer": {
+      "tools": {
+        "*": true
+      }
+    }
+  }
+}
+```
+
+### 3. 安全考虑
+
+对于不可信代码或敏感环境：
+
+```json
+{
+  "tools": {
+    "bash": "ask",
+    "webfetch": "deny",
+    "edit": "ask"
+  }
+}
+```
+
+---
+
+## 工具调试
+
+启用详细日志以调试工具执行：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "logging": {
+    "tools": {
+      "enabled": true,
+      "level": "debug"
+    }
+  }
+}
+```
+
+这将提供：
+- 工具调用时间
+- 执行结果
+- 错误信息
+- 性能指标

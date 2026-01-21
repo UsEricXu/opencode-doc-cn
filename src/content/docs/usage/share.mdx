@@ -1,0 +1,312 @@
+---
+title: 分享
+description: 与您的团队分享对话
+---
+
+# 分享
+
+与您的团队分享对话。
+
+您与OpenCode的对话可以[与您的团队分享](https://opencode.ai/docs/share/)。
+
+```
+/share
+```
+
+这将创建当前对话的链接并将其复制到您的剪贴板。
+
+> **注意**
+> 
+> 对话默认不分享。
+> 
+> [这是一个示例对话](https://opencode.ai/s/4XP1fce5)，其中包含OpenCode。
+
+---
+
+## 分享模式
+
+### 手动分享
+
+默认分享模式，需要明确操作：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "share": "manual"
+}
+```
+
+### 自动分享
+
+每次新对话自动分享：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "share": "auto"
+}
+```
+
+### 禁用分享
+
+完全禁用分享功能：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "share": "disabled"
+}
+```
+
+---
+
+## 分享选项
+
+### 私有分享
+
+仅具有链接的人可访问：
+
+```bash
+/share --private
+```
+
+### 公开分享
+
+任何人都可以访问（列在公开探索页面）：
+
+```bash
+/share --public
+```
+
+### 带密码分享
+
+需要密码才能访问：
+
+```bash
+/share --password your-secure-password
+```
+
+### 过期时间
+
+设置链接过期时间：
+
+```bash
+/share --expire 24h    # 24小时后过期
+/share --expire 7d     # 7天后过期
+/share --expire never    # 永不过期
+```
+
+---
+
+## 管理分享
+
+### 查看分享状态
+
+```bash
+/share --status
+```
+
+显示当前会话的分享状态：
+- 分享链接
+- 访问次数
+- 创建时间
+- 过期时间
+
+### 取消分享
+
+```bash
+/unshare
+```
+
+立即取消分享当前会话，使链接失效。
+
+### 列出分享历史
+
+```bash
+/share --history
+```
+
+显示您的所有分享记录：
+- 分享时间
+- 对话标题
+- 分享类型
+- 访问统计
+
+---
+
+## 团队协作
+
+### 工作区分享
+
+与特定团队共享：
+
+```bash
+/share --team my-team
+```
+
+### 项目集成
+
+嵌入分享到项目文档中：
+
+```markdown
+<!-- OpenCode分享链接 -->
+[查看此功能的AI辅助开发过程](https://opencode.ai/s/abc123)
+
+<!-- 交互式嵌入 -->
+<iframe src="https://opencode.ai/embed/abc123" width="100%" height="600"></iframe>
+```
+
+### API访问
+
+以编程方式访问分享内容：
+
+```bash
+curl https://api.opencode.ai/share/abc123
+```
+
+---
+
+## 隐私和安全
+
+### 数据保护
+
+- **本地处理**：对话内容在您的设备上处理
+- **加密传输**：分享链接通过HTTPS加密
+- **选择性分享**：您完全控制分享哪些对话
+
+### 访问控制
+
+- **链接唯一性**：每个对话有唯一的分享链接
+- **过期控制**：可设置自动过期时间
+- **密码保护**：可选的密码保护
+
+### 数据删除
+
+```
+/share --delete abc123
+```
+
+删除特定分享的对话数据。
+
+---
+
+## 企业分享
+
+### SSO集成
+
+与企业身份验证提供商集成：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "share": {
+    "sso_provider": "okta",
+    "domain_whitelist": ["mycompany.com"]
+  }
+}
+```
+
+### 审计日志
+
+记录所有分享活动：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "share": {
+    "audit_log": true,
+    "retention_days": 90
+  }
+}
+```
+
+### 权限管理
+
+细粒度分享权限：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "share": {
+    "permissions": {
+      "can_share": ["developers", "managers"],
+      "require_approval": false,
+      "max_access_level": "read"
+    }
+  }
+}
+```
+
+---
+
+## 最佳实践
+
+### 1. 敏感信息处理
+
+避免分享包含：
+- API密钥和凭据
+- 私有代码或专有算法
+- 个人身份信息
+- 未发布的产品细节
+
+### 2. 适当的分享范围
+
+根据受众选择分享范围：
+- **内部团队**：私有分享 + 密码
+- **公开协作**：公开分享 + 过期时间
+- **文档目的**：选择嵌入或链接格式
+
+### 3. 定期清理
+
+定期清理旧的分享：
+
+```bash
+# 清理过期的分享
+/share --cleanup --older-than 30d
+
+# 删除所有分享
+/share --delete-all
+```
+
+### 4. 团队标准化
+
+建立团队分享标准：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "share": {
+    "default_expiry": "7d",
+    "default_private": true,
+    "require_title": true
+  }
+}
+```
+
+---
+
+## 故障排除
+
+### 常见问题
+
+**Q: 分享链接无效**
+A: 检查链接是否已过期或被撤销
+
+**Q: 无法访问分享内容**
+A: 确认网络连接和防火墙设置
+
+**Q: 分享功能被禁用**
+A: 检查配置文件中的share设置
+
+### 调试命令
+
+```bash
+# 测试分享功能
+/share --dry-run
+
+# 检查分享权限
+/share --check-permissions
+
+# 查看详细状态
+/share --verbose
+```

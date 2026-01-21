@@ -1,0 +1,290 @@
+---
+title: 快捷键
+description: 自定义您的快捷键绑定
+---
+
+# 快捷键
+
+自定义您的快捷键绑定。
+
+您可以通过`keybinds`选项自定义您的快捷键。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "keybinds": {}
+}
+```
+
+---
+
+## 默认快捷键
+
+以下是OpenCode TUI的默认快捷键：
+
+### 导航快捷键
+
+| 快捷键 | 功能 |
+|---------|--------|
+| `Ctrl + h` | 显示帮助 |
+| `Ctrl + q` | 退出程序 |
+| `Ctrl + n` | 新建会话 |
+| `Ctrl + l` | 列出会话 |
+| `Ctrl + Tab` | 切换代理 |
+
+### 编辑快捷键
+
+| 快捷键 | 功能 |
+|---------|--------|
+| `Ctrl + e` | 打开外部编辑器 |
+| `Ctrl + x` | 导出会话 |
+
+### 工具快捷键
+
+| 快捷键 | 功能 |
+|---------|--------|
+| `Ctrl + u` | 撤销上次操作 |
+| `Ctrl + r` | 重做上次操作 |
+| `Ctrl + c` | 压缩会话 |
+| `Ctrl + s` | 分享会话 |
+| `Ctrl + m` | 列出模型 |
+| `Ctrl + t` | 列出主题 |
+
+### 会话导航
+
+| 快捷键 | 功能 |
+|---------|--------|
+| `Ctrl + Right` | 下一个会话 |
+| `Ctrl + Left` | 上一个会话 |
+
+---
+
+## 自定义快捷键
+
+### 基本语法
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "keybinds": {
+    "help": "ctrl+h",
+    "quit": "ctrl+q",
+    "custom_action": {
+      "key": "ctrl+shift+a",
+      "command": "/my-custom-command",
+      "description": "执行我的自定义命令"
+    }
+  }
+}
+```
+
+### 支持的按键
+
+- **修饰键**：`ctrl`、`alt`、`shift`、`meta`（Cmd键）
+- **功能键**：`f1`到`f12`
+- **字母键**：`a`到`z`
+- **数字键**：`0`到`9`
+- **特殊键**：`tab`、`enter`、`escape`、`space`、`up`、`down`、`left`、`right`
+
+### 组合键
+
+使用`+`组合多个修饰键：
+
+```json
+{
+  "keybinds": {
+    "save_and_exit": "ctrl+shift+s",
+    "alternative_help": "alt+h",
+    "macos_specific": "meta+w"
+  }
+}
+```
+
+---
+
+## 高级配置
+
+### 条件快捷键
+
+根据模式应用不同的快捷键：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "keybinds": {
+    "normal_mode": {
+      "save": "ctrl+s"
+    },
+    "insert_mode": {
+      "save": "ctrl+alt+s"
+    }
+  }
+}
+```
+
+### 序列快捷键
+
+定义按键序列：
+
+```json
+{
+  "keybinds": {
+    "multi_step": {
+      "sequence": ["ctrl+k", "ctrl+b"],
+      "action": "/open-browser",
+      "timeout": 1000
+    }
+  }
+}
+```
+
+---
+
+## 特定功能快捷键
+
+### 代理切换
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "keybinds": {
+    "switch_agent": "ctrl+tab",
+    "switch_to_build": "ctrl+1",
+    "switch_to_plan": "ctrl+2"
+  }
+}
+```
+
+### 会话管理
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "keybinds": {
+    "session_child_cycle": "ctrl+right",
+    "session_child_cycle_reverse": "ctrl+left",
+    "list_sessions": "ctrl+shift+l"
+  }
+}
+```
+
+### 模型和主题
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "keybinds": {
+    "models": "ctrl+m",
+    "themes": "ctrl+t",
+    "cycle_theme": "ctrl+shift+t"
+  }
+}
+```
+
+---
+
+## 平台特定配置
+
+### Windows特定
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "keybinds": {
+    "windows_shortcut": "ctrl+alt+f",
+    "context_menu": "ctrl+shift+f10"
+  }
+}
+```
+
+### macOS特定
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "keybinds": {
+    "macos_shortcut": "cmd+option+f",
+    "spotlight": "cmd+space"
+  }
+}
+```
+
+### Linux特定
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "keybinds": {
+    "linux_shortcut": "ctrl+alt+f",
+    "application_menu": "alt+f1"
+  }
+}
+```
+
+---
+
+## 冲突解决
+
+### 优先级规则
+
+1. **用户定义** > 默认配置
+2. **更具体** > 通用配置
+3. **平台特定** > 通用配置
+
+### 检查冲突
+
+使用内置命令检查快捷键冲突：
+
+```bash
+opencode keybinds --check
+```
+
+### 调试模式
+
+启用快捷键调试：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "debug": {
+    "keybinds": true
+  }
+}
+```
+
+这将显示：
+- 按键事件
+- 绑定查找
+- 冲突警告
+
+---
+
+## 学习工具
+
+### 交互式学习
+
+使用内置学习模式发现快捷键：
+
+```bash
+opencode keybinds --learn
+```
+
+### 可视化指南
+
+显示当前快捷键绑定：
+
+```bash
+opencode keybinds --show
+```
+
+### 导入/导出
+
+保存和分享您的快捷键配置：
+
+```bash
+# 导出配置
+opencode keybinds --export > my-keybinds.json
+
+# 导入配置
+opencode keybinds --import my-keybinds.json
+```

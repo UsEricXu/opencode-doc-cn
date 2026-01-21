@@ -1,0 +1,222 @@
+/* OpenCode 中文文档样式优化 */
+
+:root {
+  --sl-color-bg: hsl(0, 20%, 99%);
+  --sl-color-bg-sidebar: hsl(0, 20%, 99%);
+  --sl-color-bg-code: hsl(0, 20%, 99%);
+  --sl-color-text: hsl(0, 1%, 39%);
+  --sl-color-text-secondary: hsl(0, 1%, 59%);
+  --sl-color-text-code: hsl(0, 1%, 39%);
+  --sl-color-accent: hsl(0, 0%, 42%);
+  --sl-color-accent-low: hsl(0, 0%, 92%);
+  --sl-color-accent-high: hsl(0, 0%, 28%);
+  --sl-color-text-high: hsl(0, 1%, 20%);
+  --sl-color-border: hsl(0, 1%, 85%);
+  --sl-color-button-bg: hsl(0, 0%, 42%);
+  --sl-color-button-text: hsl(0, 20%, 99%);
+  --sl-color-button-bg-hover: hsl(0, 0%, 28%);
+  --sl-color-button-bg-active: hsl(0, 0%, 14%);
+  
+  /* 中文字体优化 */
+  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "WenQuanYi Micro Hei", "Helvetica Neue", sans-serif;
+  --font-mono: "Noto Sans Mono", "PingFang SC", "Consolas", "Monaco", "Courier New", monospace;
+}
+
+[data-theme='light'] {
+  --sl-color-bg: hsl(0, 0%, 100%);
+  --sl-color-bg-sidebar: hsl(0, 0%, 100%);
+  --sl-color-bg-code: hsl(0, 0%, 98%);
+  --sl-color-text: hsl(0, 0%, 20%);
+  --sl-color-text-secondary: hsl(0, 0%, 50%);
+  --sl-color-text-code: hsl(0, 0%, 20%);
+  --sl-color-accent: hsl(0, 0%, 42%);
+  --sl-color-accent-low: hsl(0, 0%, 95%);
+  --sl-color-accent-high: hsl(0, 0%, 35%);
+  --sl-color-text-high: hsl(0, 0%, 0%);
+  --sl-color-border: hsl(0, 0%, 88%);
+  --sl-color-button-bg: hsl(0, 0%, 42%);
+  --sl-color-button-text: hsl(0, 100%, 100%);
+  --sl-color-button-bg-hover: hsl(0, 0%, 35%);
+  --sl-color-button-bg-active: hsl(0, 0%, 25%);
+}
+
+[data-theme='dark'] {
+  --sl-color-bg: hsl(0, 20%, 9%);
+  --sl-color-bg-sidebar: hsl(0, 20%, 9%);
+  --sl-color-bg-code: hsl(0, 20%, 12%);
+  --sl-color-text: hsl(0, 0%, 95%);
+  --sl-color-text-secondary: hsl(0, 0%, 65%);
+  --sl-color-text-code: hsl(0, 0%, 95%);
+  --sl-color-accent: hsl(0, 0%, 65%);
+  --sl-color-accent-low: hsl(0, 0%, 20%);
+  --sl-color-accent-high: hsl(0, 0%, 85%);
+  --sl-color-text-high: hsl(0, 100%, 100%);
+  --sl-color-border: hsl(0, 0%, 30%);
+  --sl-color-button-bg: hsl(0, 0%, 65%);
+  --sl-color-button-text: hsl(0, 100%, 100%);
+  --sl-color-button-bg-hover: hsl(0, 0%, 55%);
+  --sl-color-button-bg-active: hsl(0, 0%, 40%);
+}
+
+/* 全局字体设置 */
+body {
+  font-family: var(--font-body) !important;
+  font-size: 16px !important;
+  line-height: 1.8 !important;
+  letter-spacing: 0.02em !important;
+}
+
+/* 标题字体优化 */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-body) !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+}
+
+/* 段落文本优化 */
+p {
+  margin-bottom: 1.2em !important;
+  text-align: justify;
+  text-justify: inter-ideograph;
+}
+
+/* 代码块字体 */
+code, pre {
+  font-family: var(--font-mono) !important;
+  font-size: 0.9em !important;
+  line-height: 1.6 !important;
+}
+
+/* 内联代码样式 */
+:not(pre) > code {
+  background-color: var(--sl-color-accent-low) !important;
+  padding: 0.2em 0.4em !important;
+  border-radius: 4px !important;
+  font-size: 0.85em !important;
+  word-break: break-all !important;
+}
+
+/* 表格样式优化 */
+table {
+  font-size: 0.9em !important;
+  border-collapse: collapse !important;
+}
+
+th, td {
+  padding: 0.8em 1em !important;
+  text-align: left !important;
+  border-bottom: 1px solid var(--sl-color-border) !important;
+}
+
+/* 列表样式 */
+ul, ol {
+  padding-left: 1.5em !important;
+  margin-bottom: 1.2em !important;
+}
+
+li {
+  margin-bottom: 0.5em !important;
+  line-height: 1.6 !important;
+}
+
+/* 链接样式 */
+a {
+  color: var(--sl-color-accent) !important;
+  text-decoration: none !important;
+  transition: color 0.2s ease !important;
+}
+
+a:hover {
+  color: var(--sl-color-accent-high) !important;
+  text-decoration: underline !important;
+}
+
+/* 引用块样式 */
+blockquote {
+  border-left: 4px solid var(--sl-color-accent) !important;
+  padding-left: 1.5em !important;
+  margin: 1.5em 0 !important;
+  background-color: var(--sl-color-accent-low) !important;
+  border-radius: 0 4px 4px 0 !important;
+}
+
+/* 自定义容器样式 */
+.starlight-aside {
+  border-radius: 6px !important;
+  padding: 1em !important;
+  margin: 1em 0 !important;
+}
+
+/* 提示框样式 */
+.note {
+  background-color: var(--sl-color-accent-low) !important;
+  border-left: 4px solid var(--sl-color-accent) !important;
+}
+
+.tip {
+  background-color: rgba(34, 197, 94, 0.1) !important;
+  border-left: 4px solid #22c55e !important;
+}
+
+.warning {
+  background-color: rgba(245, 158, 11, 0.1) !important;
+  border-left: 4px solid #f59e0b !important;
+}
+
+.caution {
+  background-color: rgba(239, 68, 68, 0.1) !important;
+  border-left: 4px solid #ef4444 !important;
+}
+
+/* 响应式优化 */
+@media (max-width: 768px) {
+  body {
+    font-size: 15px !important;
+    line-height: 1.7 !important;
+  }
+  
+  .starlight-sidebar {
+    font-size: 14px !important;
+  }
+}
+
+/* 打印样式优化 */
+@media print {
+  body {
+    font-size: 12pt !important;
+    line-height: 1.4 !important;
+  }
+  
+  .starlight-sidebar {
+    display: none !important;
+  }
+  
+  .starlight-header {
+    display: none !important;
+  }
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 8px !important;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--sl-color-bg) !important;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--sl-color-border) !important;
+  border-radius: 4px !important;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--sl-color-accent) !important;
+}
+
+/* 搜索框优化 */
+.starlight-search input {
+  font-family: var(--font-body) !important;
+  font-size: 14px !important;
+  padding: 0.6em 1em !important;
+}

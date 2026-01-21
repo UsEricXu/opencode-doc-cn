@@ -1,0 +1,500 @@
+---
+title: 配置基础
+description: 使用OpenCode JSON配置文件
+---
+
+# 配置
+
+您可以使用JSON配置文件配置OpenCode。
+
+---
+
+## 格式
+
+OpenCode支持**JSON**和**JSONC**（带注释的JSON）格式。
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  // 主题配置
+  "theme": "opencode",
+  "model": "anthropic/claude-sonnet-4-5",
+  "autoupdate": true
+}
+```
+
+---
+
+## 位置
+
+您可以将配置放在几个不同的位置，它们具有不同的优先级顺序。
+
+> **注意**
+> 
+> 配置文件是**合并在一起**的，而不是替换的。
+> 
+> 配置文件被合并在一起，而不是替换。以下配置位置的设置被组合。后期的配置仅在冲突键时覆盖早期配置。所有配置的非冲突设置都会被保留。
+> 
+> 例如，如果您的全局配置设置`theme: "opencode"`和`autoupdate: true`，而您的项目配置设置`model: "anthropic/claude-sonnet-4-5"`，最终配置将包括所有三个设置。
+
+### 优先级顺序
+
+配置源按以下顺序加载（后期源覆盖早期源）：
+
+1. **远程配置**（来自`.well-known/opencode`）- 组织默认设置
+2. **全局配置**（`~/.config/opencode/opencode.json`）- 用户偏好
+3. **自定义配置**（`OPENCODE_CONFIG`环境变量）- 自定义覆盖
+4. **项目配置**（项目中的`opencode.json`）- 项目特定设置
+5. **`.opencode`目录**- 代理、命令、插件
+6. **内联配置**（`OPENCODE_CONFIG_CONTENT`环境变量）- 运行时覆盖
+
+这意味着项目配置可以覆盖全局默认设置，全局配置可以覆盖远程组织默认设置。
+
+> **注意**
+> 
+> `.opencode`和`~/.config/opencode`目录对子目录使用**复数名称**：`agents/`、`commands/`、`modes/`、`plugins/`、`skills/`、`tools/`和`themes/`。也支持单数名称（例如，`agent/`）以保持向后兼容性。
+
+---
+
+## 模式
+
+您可以通过`tui`选项配置TUI特定设置。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "tui": {
+    "scroll_speed": 3,
+    "scroll_acceleration": {
+      "enabled": true
+    },
+    "diff_style": "auto"
+  }
+}
+```
+
+可用选项：
+
+- `scroll_acceleration.enabled` - 启用macOS风格滚动加速。**优先于`scroll_speed`**。
+- `scroll_speed` - 使用滚动命令时控制TUI滚动速度（最小值：`1`）。默认为`3`。**注意：如果`scroll_acceleration.enabled`为`true`，则忽略此项**。
+- `diff_style` - 控制差异渲染。`"auto"`适应终端宽度，`"stacked"`始终显示单列。
+
+[了解更多关于使用TUI的信息](/docs/usage/tui/)。
+
+---
+
+## 模型
+
+您可以通过`provider`、`model`和`small_model`选项在OpenCode配置中配置要使用的提供商和模型。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {},
+  "model": "anthropic/claude-sonnet-4-5",
+  "small_model": "anthropic/claude-haiku-4-5"
+}
+```
+
+`small_model`选项配置一个单独的模型用于轻量级任务，如标题生成。默认情况下，OpenCode尝试从您的提供商使用更便宜的模型，如果不可用则回退到您的主模型。
+
+提供商选项可以包括`timeout`和`setCacheKey`：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "anthropic": {
+      "options": {
+        "timeout": 600000,
+        "setCacheKey": true
+      }
+    }
+  }
+}
+```
+
+- `timeout` - 请求超时时间（毫秒）（默认：300000）。设置为`false`以禁用。
+- `setCacheKey` - 确保为指定提供商始终设置缓存键。
+
+您还可以配置[本地模型](https://opencode.ai/docs/configure/models#local)。[了解更多](/docs/configure/models/)。
+
+---
+
+## 主题
+
+您可以通过`theme`选项在OpenCode配置中配置要使用的主题。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "theme": ""
+}
+```
+
+[了解更多这里](/docs/configure/themes/)。
+
+---
+
+## 代理
+
+您可以通过`agent`选项配置用于特定任务的专门代理。
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agent": {
+    "code-reviewer": {
+      "description": "审查最佳实践和潜在问题的代码",
+      "model": "anthropic/claude-sonnet-4-5",
+      "prompt": "您是一个代码审查者。专注于安全性、性能和可维护性。",
+      "tools": {
+        // 为仅审查代理禁用文件修改工具
+        "write": false,
+        "edit": false
+      }
+    }
+  }
+}
+```
+
+您还可以在`~/.config/opencode/agents/`或`.opencode/agents/`中使用markdown文件定义代理。[了解更多这里](/docs/configure/agents/)。
+
+---
+
+## 默认代理
+
+您可以使用`default_agent`选项设置默认代理。这确定在未明确指定时使用哪个代理。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "plan"
+}
+```
+
+默认代理必须是主要代理（不是子代理）。这可以是像`"build"`或`"plan"`这样的内置代理，或者您定义的[自定义代理](/docs/configure/agents/)。如果指定的代理不存在或是子代理，OpenCode将回退到`"build"`并显示警告。
+
+此设置适用于所有界面：TUI、CLI（`opencode run`）、桌面应用和GitHub Action。
+
+---
+
+## 分享
+
+您可以通过`share`选项配置[分享](/docs/usage/share/)功能。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "share": "manual"
+}
+```
+
+这接受：
+
+- `"manual"` - 允许通过命令手动分享（默认）
+- `"auto"` - 自动分享新对话
+- `"disabled"` - 完全禁用分享
+
+默认情况下，分享设置为手动模式，您需要使用`/share`命令明确分享对话。
+
+---
+
+## 命令
+
+您可以通过`command`选项为重复性任务配置自定义命令。
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "command": {
+    "test": {
+      "template": "运行完整的测试套件并显示覆盖率报告，展示任何失败。\n专注于失败的测试并建议修复。",
+      "description": "运行带覆盖率的测试",
+      "agent": "build",
+      "model": "anthropic/claude-haiku-4-5"
+    },
+    "component": {
+      "template": "创建一个名为$ARGUMENTS的新React组件，包含TypeScript支持。\n包含适当的类型和基本结构。",
+      "description": "创建新组件"
+    }
+  }
+}
+```
+
+您还可以在`~/.config/opencode/commands/`或`.opencode/commands/`中使用markdown文件定义命令。[了解更多这里](/docs/configure/commands/)。
+
+---
+
+## 快捷键
+
+您可以通过`keybinds`选项自定义您的快捷键。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "keybinds": {}
+}
+```
+
+[了解更多这里](/docs/configure/keybinds/)。
+
+---
+
+## 自动更新
+
+OpenCode将在启动时自动下载任何新更新。您可以使用`autoupdate`选项禁用此功能。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "autoupdate": false
+}
+```
+
+如果您不想要更新但想在有新版本可用时得到通知，请将`autoupdate`设置为`"notify"`。请注意，这只有在不是使用包管理器（如Homebrew）安装时才有效。
+
+---
+
+## 格式化工具
+
+您可以通过`formatter`选项配置代码格式化工具。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "formatter": {
+    "prettier": {
+      "disabled": true
+    },
+    "custom-prettier": {
+      "command": ["npx", "prettier", "--write", "$FILE"],
+      "environment": {
+        "NODE_ENV": "development"
+      },
+      "extensions": [".js", ".ts", ".jsx", ".tsx"]
+    }
+  }
+}
+```
+
+[了解更多关于格式化工具的信息](/docs/configure/formatters/)。
+
+---
+
+## 权限
+
+默认情况下，opencode**允许所有操作**而不需要明确批准。您可以使用`permission`选项更改此设置。
+
+例如，要确保`edit`和`bash`工具需要用户批准：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "edit": "ask",
+    "bash": "ask"
+  }
+}
+```
+
+[了解更多关于权限的信息](/docs/configure/permissions/)。
+
+---
+
+## 压缩
+
+您可以通过`compaction`选项控制上下文压缩行为。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "compaction": {
+    "auto": true,
+    "prune": true
+  }
+}
+```
+
+- `auto` - 当上下文满时自动压缩会话（默认：`true`）。
+- `prune` - 移除旧工具输出以节省令牌（默认：`true`）。
+
+---
+
+## 监视器
+
+您可以通过`watcher`选项配置文件监视器忽略模式。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "watcher": {
+    "ignore": ["node_modules/**", "dist/**", ".git/**"]
+  }
+}
+```
+
+模式遵循glob语法。使用此功能从文件监视中排除嘈杂的目录。
+
+---
+
+## MCP服务器
+
+您可以通过`mcp`选项配置要使用的MCP服务器。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {}
+}
+```
+
+[了解更多这里](/docs/configure/mcp-servers/)。
+
+---
+
+## 插件
+
+[插件](/docs/develop/plugins/)通过自定义工具、钩子和集成扩展OpenCode。
+
+将插件文件放在`.opencode/plugins/`或`~/.config/opencode/plugins/`中。您也可以通过`plugin`选项从npm加载插件。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugin": ["opencode-helicone-session", "@my-org/custom-plugin"]
+}
+```
+
+[了解更多这里](/docs/develop/plugins/)。
+
+---
+
+## 说明
+
+您可以通过`instructions`选项配置正在使用的模型的说明。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": ["CONTRIBUTING.md", "docs/guidelines.md", ".cursor/rules/*.md"]
+}
+```
+
+这接受路径和glob模式的数组来指向说明文件。[了解更多关于规则的信息](/docs/configure/rules/)。
+
+---
+
+## 禁用的提供商
+
+您可以通过`disabled_providers`选项禁用自动加载的提供商。即使它们的凭据可用，当您想要阻止某些提供商被加载时，这很有用。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "disabled_providers": ["openai", "gemini"]
+}
+```
+
+> **注意**
+> 
+> `disabled_providers`优先于`enabled_providers`。
+
+`disabled_providers`选项接受提供商ID数组。当提供商被禁用时：
+
+- 即使设置了环境变量，它也不会被加载。
+- 即使通过`/connect`命令配置了API密钥，它也不会被加载。
+- 提供商的模型不会出现在模型选择列表中。
+
+---
+
+## 启用的提供商
+
+您可以通过`enabled_providers`选项指定允许列表的提供商。设置后，只有指定的提供商将被启用，所有其他提供商将被忽略。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "enabled_providers": ["anthropic", "openai"]
+}
+```
+
+当您想要将OpenCode限制为仅使用特定提供商而不是一个一个禁用时，这很有用。
+
+> **注意**
+> 
+> `disabled_providers`优先于`enabled_providers`。
+
+如果提供商同时出现在`enabled_providers`和`disabled_providers`中，`disabled_providers`出于向后兼容性优先。
+
+---
+
+## 实验性
+
+`experimental`键包含正在积极开发中的选项。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "experimental": {}
+}
+```
+
+> **警告**
+> 
+> 实验性选项不稳定。它们可能会更改或被删除，恕不另行通知。
+
+---
+
+## 变量
+
+您可以在配置文件中使用变量替换来引用环境变量和文件内容。
+
+### 环境变量
+
+使用`{env:VARIABLE_NAME}`替换环境变量：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "{env:OPENCODE_MODEL}",
+  "provider": {
+    "anthropic": {
+      "options": {
+        "apiKey": "{env:ANTHROPIC_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+如果环境变量未设置，它将被替换为空字符串。
+
+### 文件
+
+使用`{file:path/to/file}`替换文件的内容：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": ["./custom-instructions.md"],
+  "provider": {
+    "openai": {
+      "options": {
+        "apiKey": "{file:~/.secrets/openai-key}"
+      }
+    }
+  }
+}
+```
+
+文件路径可以是：
+
+- 相对于配置文件目录
+- 或以`/`或`~`开头的绝对路径
+
+这些对于：
+
+- 将敏感数据（如API密钥）保存在单独文件中。
+- 包含大型说明文件而不会使配置混乱。
+- 在多个配置文件之间共享通用配置片段很有用。

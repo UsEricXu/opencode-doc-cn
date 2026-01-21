@@ -1,0 +1,100 @@
+---
+title: 安装
+description: 安装OpenCode的多种方式
+---
+
+# 安装
+
+最简单的安装方式是通过安装脚本。
+
+```bash
+curl -fsSL https://opencode.ai/install | bash
+```
+
+您也可以使用以下命令：
+
+<Tabs>
+  <TabItem label="npm">
+    ```bash
+    npm install -g opencode-ai@latest
+    ```
+  </TabItem>
+  <TabItem label="Bun">
+    ```bash
+    bun install -g opencode-ai@latest
+    ```
+  </TabItem>
+  <TabItem label="pnpm">
+    ```bash
+    pnpm install -g opencode-ai@latest
+    ```
+  </TabItem>
+  <TabItem label="Yarn">
+    ```bash
+    yarn global add opencode-ai@latest
+    ```
+  </TabItem>
+</Tabs>
+
+- **在macOS和Linux上使用Homebrew**
+    
+    ```bash
+    brew install anomalyco/tap/opencode
+    ```
+    
+    > 我们推荐使用OpenCode tap以获得最新的更新。官方`brew install opencode`公式由Homebrew团队维护，更新频率较低。
+
+---
+
+### Windows
+
+- **使用Chocolatey**
+    
+    ```bash
+    choco install opencode
+    ```
+    
+- **使用Scoop**
+    
+    ```bash
+    scoop install opencode
+    ```
+    
+- **使用NPM**
+    
+    ```bash
+    npm install -g opencode-ai@latest
+    ```
+    
+- **使用Mise**
+    
+    ```bash
+    mise use -g github:anomalyco/opencode
+    ```
+    
+- **使用Docker**
+    
+    ```bash
+    docker run -it --rm ghcr.io/anomalyco/opencode
+    ```
+
+目前支持使用Bun在Windows上安装OpenCode正在进行中。
+
+您也可以从[发布页面](https://github.com/anomalyco/opencode/releases)获取二进制文件。
+
+---
+
+### 安装目录
+
+安装脚本遵循以下安装路径的优先级顺序：
+
+1. `$OPENCODE_INSTALL_DIR` - 自定义安装目录
+2. `$XDG_BIN_DIR` - XDG基础目录规范兼容路径
+3. `$HOME/bin` - 标准用户二进制目录（如果存在或可以创建）
+4. `$HOME/.opencode/bin` - 默认回退
+
+```bash
+# 示例
+OPENCODE_INSTALL_DIR=/usr/local/bin curl -fsSL https://opencode.ai/install | bash
+XDG_BIN_DIR=$HOME/.local/bin curl -fsSL https://opencode.ai/install | bash
+```

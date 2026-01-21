@@ -1,0 +1,228 @@
+---
+title: Zen
+description: 使用OpenCode精选的优质模型
+---
+
+# OpenCode Zen
+
+OpenCode Zen是由OpenCode团队提供的模型列表，这些模型已经过测试和验证，与OpenCode配合良好。
+
+> **提示**
+> 
+> 如果您是新手，我们建议从OpenCode Zen开始。
+
+---
+
+## 为什么选择Zen？
+
+1. **精心挑选**：每个模型都经过OpenCode团队的严格测试和验证
+2. **性能优化**：模型选择基于响应速度、准确性和成本效益
+3. **即用即得**：无需复杂的配置，直接可以使用
+4. **定期更新**：新的和改进的模型会定期添加到列表中
+5. **完全兼容**：与OpenCode的所有功能无缝集成
+
+---
+
+## 快速开始
+
+1. 运行`/connect`命令在TUI中，选择opencode，然后访问[opencode.ai/auth](https://opencode.ai/auth)。
+    
+    ```
+    /connect
+    ```
+    
+2. 注册登录，添加您的账单信息，然后复制API密钥。
+    
+3. 粘贴您的API密钥。
+    
+    ```
+    ┌ API key││└ enter
+    ```
+    
+4. 运行`/models`命令在TUI中查看我们推荐的模型列表。
+    
+    ```
+    /models
+    ```
+    
+
+---
+
+## 可用模型
+
+### 推荐模型
+
+| 模型 | 用途 | 特点 |
+|-------|------|--------|
+| `gpt-5.1-codex` | 通用编程 | 强大的推理能力，优秀的代码生成 |
+| `claude-sonnet-4-5` | 通用编程 | 平衡的推理和安全性，擅长复杂任务 |
+| `claude-haiku-4-5` | 快速任务 | 快速响应，适用于简单查询和命令 |
+| `qwen-3-coder-480b` | 编程专用 | 专为代码优化，优秀的性能表现 |
+
+### 专业化模型
+
+| 模型 | 用途 | 特点 |
+|-------|------|--------|
+| `gpt-5.1-reasoner` | 复杂推理 | 高级推理能力，解决复杂问题 |
+| `claude-opus-4-5` | 深度分析 | 最高质量输出，适用于详细分析 |
+
+---
+
+## 模型选择指南
+
+### 根据任务类型选择
+
+**代码生成和开发**
+- 推荐：`gpt-5.1-codex`、`claude-sonnet-4-5`、`qwen-3-coder-480b`
+- 原因：平衡的速度、准确性和代码质量
+
+**快速查询和简单任务**
+- 推荐：`claude-haiku-4-5`
+- 原因：最快的响应时间，成本效益高
+
+**复杂问题解决**
+- 推荐：`gpt-5.1-reasoner`、`claude-opus-4-5`
+- 原因：高级推理能力，处理多步骤问题
+
+**代码审查和分析**
+- 推荐：`claude-sonnet-4-5`、`claude-opus-4-5`
+- 原因：细致的分析能力，安全性意识强
+
+### 根据预算选择
+
+**成本敏感使用**
+- 推荐：`claude-haiku-4-5`
+- 特点：最佳成本效益比，快速响应
+
+**平衡性能和成本**
+- 推荐：`claude-sonnet-4-5`、`qwen-3-coder-480b`
+- 特点：良好的成本效益平衡，稳定性能
+
+**追求最高质量**
+- 推荐：`gpt-5.1-codex`、`claude-opus-4-5`
+- 特点：最佳可用质量，成本较高
+
+---
+
+## 配置
+
+### 全局设置
+
+您可以在全局配置中设置默认使用Zen模型：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode/gpt-5.1-codex",
+  "small_model": "opencode/claude-haiku-4-5"
+}
+```
+
+### 代理特定设置
+
+为特定任务配置不同的模型：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agent": {
+    "plan": {
+      "model": "opencode/claude-haiku-4-5",
+      "description": "快速规划代理"
+    },
+    "code-reviewer": {
+      "model": "opencode/claude-sonnet-4-5",
+      "description": "深度代码审查"
+    }
+  }
+}
+```
+
+---
+
+## 使用技巧
+
+### 1. 利用small_model
+
+配置一个更小、更快的模型用于轻量级任务：
+
+```json
+{
+  "small_model": "opencode/claude-haiku-4-5"
+}
+```
+
+这适用于：
+- 会话标题生成
+- 简单查询
+- 快速代码补全
+
+### 2. 动态模型切换
+
+在TUI中使用`/models`命令根据当前任务切换模型：
+
+```
+/models
+```
+
+### 3. 成本优化
+
+监控使用情况并在`/connect`中设置消费限制：
+
+```bash
+# 设置月度限额
+/connect
+┌ Set monthly limit││└ enter 100
+```
+
+### 4. 批量操作
+
+对于批量处理，使用较小的模型以节省成本：
+
+```bash
+opencode run --model opencode/claude-haiku-4-5 "处理这些文件：$(ls *.ts)"
+```
+
+---
+
+## 故障排除
+
+### 常见问题
+
+**Q: 模型不可用**
+A: 检查您的API密钥是否有效，并且账户有足够余额。
+
+**Q: 响应速度慢**
+A: 考虑切换到更快的模型（如Haiku）用于简单任务。
+
+**Q: 质量不如预期**
+A: 对于复杂任务使用更强大的模型（如Sonnet 4.5或Opus）。
+
+### 调试命令
+
+```bash
+# 检查模型状态
+opencode models --provider opencode
+
+# 测试连接
+opencode run --model opencode/claude-haiku-4-5 "测试连接"
+
+# 查看使用统计
+opencode auth list
+```
+
+---
+
+## 更新
+
+Zen模型列表会定期更新。保持您的OpenCode版本最新以访问新模型：
+
+```bash
+# 更新到最新版本
+npm update -g opencode-ai@latest
+
+# 或使用安装脚本
+curl -fsSL https://opencode.ai/install | bash
+```
+
+新模型添加会在更新日志中公布。

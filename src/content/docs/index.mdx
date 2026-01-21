@@ -1,0 +1,308 @@
+---
+title: 介绍
+description: 了解如何开始使用OpenCode开源AI编码助手
+template: splash
+---
+title: 介绍
+description: 了解如何开始使用OpenCode开源AI编码助手
+template: splash
+hero:
+  tagline: 开源AI编码助手，让编程更高效
+  image:
+    file: ../../assets/screenshot.webp
+  actions:
+    - text: 快速开始
+      link: /installation/
+      icon: right-arrow
+    - text: 查看文档
+      link: https://opencode.ai/docs/
+      icon: external
+      variant: minimal
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+# 欢迎使用OpenCode
+
+[**OpenCode**](https://opencode.ai)是一个开源的AI编码助手。它提供终端用户界面、桌面应用或IDE扩展等多种使用方式。
+
+让我们开始吧。
+
+---
+
+#### 安装前提条件
+
+要在终端中使用OpenCode，您需要：
+
+1. 一个现代终端模拟器，例如：
+    
+    - [WezTerm](https://wezterm.org)，跨平台
+    - [Alacritty](https://alacritty.org)，跨平台  
+    - [Ghostty](https://ghostty.org)，Linux和macOS
+    - [Kitty](https://sw.kovidgoyal.net/kitty/)，Linux和macOS
+2. 您想要使用的LLM提供商的API密钥。
+
+---
+
+## 安装方式
+
+最简单的安装方式是通过安装脚本。
+
+<Tabs>
+  <TabItem label="安装脚本">
+    ```bash
+    curl -fsSL https://opencode.ai/install | bash
+    ```
+  </TabItem>
+  <TabItem label="Node.js">
+    ```bash
+    # npm
+    npm install -g opencode-ai
+    
+    # Bun
+    bun install -g opencode-ai
+    
+    # pnpm
+    pnpm install -g opencode-ai
+    
+    # Yarn
+    yarn global add opencode-ai
+    ```
+  </TabItem>
+  <TabItem label="Homebrew">
+    ```bash
+    brew install anomalyco/tap/opencode
+    ```
+  </TabItem>
+  <TabItem label="Windows">
+    ```bash
+    # Chocolatey
+    choco install opencode
+    
+    # Scoop
+    scoop install opencode
+    ```
+  </TabItem>
+</Tabs>
+
+您也可以从[发布页面](https://github.com/anomalyco/opencode/releases)下载二进制文件。
+
+---
+
+## 配置
+
+使用OpenCode，您可以通过配置任意LLM提供商的API密钥。
+
+如果您是首次使用LLM提供商，我们推荐使用[OpenCode Zen](/docs/zen/)。这是OpenCode团队测试和验证过的精选模型列表。
+
+1. 在TUI中运行`/connect`命令，选择opencode，然后访问[opencode.ai/auth](https://opencode.ai/auth)。
+    
+    ```
+    /connect
+    ```
+    
+2. 注册登录，添加您的账单信息，然后复制API密钥。
+    
+3. 粘贴您的API密钥。
+    
+    ```
+    ┌ API key││└ enter
+    ```
+
+或者，您可以选择其他提供商。[了解更多](/docs/providers)。
+
+---
+
+## 初始化
+
+既然已经配置了提供商，您可以导航到想要处理的项目目录。
+
+```bash
+cd /path/to/project
+```
+
+运行OpenCode。
+
+```bash
+opencode
+```
+
+接下来，通过运行以下命令为项目初始化OpenCode。
+
+```
+/init
+```
+
+这会让OpenCode分析您的项目并在项目根目录中创建`AGENTS.md`文件。
+
+> **提示**
+> 
+> 您应该将项目的`AGENTS.md`文件提交到Git。
+> 
+> 这有助于OpenCode理解项目结构和使用的编码模式。
+
+---
+
+## 使用方法
+
+现在您已经准备好使用OpenCode处理项目了。可以问它任何事情！
+
+如果您是首次使用AI编码助手，以下示例可能对您有帮助。
+
+### 提出问题
+
+您可以要求OpenCode向您解释代码库。
+
+> **提示**
+> 
+> 使用`@`键在项目中模糊搜索文件。
+> 
+> ```
+> @packages/functions/src/api/index.ts中的身份验证是如何处理的
+> ```
+
+如果您没有处理过代码库的某个部分，这很有帮助。
+
+### 添加功能
+
+您可以要求OpenCode为项目添加新功能。虽然我们首先要求它创建计划。
+
+1. **创建计划**
+    
+    OpenCode有一个*计划模式*，禁用其更改能力，而是建议它将*如何*实现功能。
+    
+    使用**Tab**键切换到该模式。您将在右下角看到一个指示器。
+    
+    ```
+    <TAB>
+    ```
+    
+    现在让我们描述我们想要它做的事情。
+    
+    ```
+    当用户删除笔记时，我们希望在数据库中将其标记为已删除。
+    然后创建一个显示所有最近删除笔记的屏幕。
+    从这个屏幕，用户可以取消删除笔记或永久删除。
+    ```
+    
+    您想要给OpenCode足够的细节来理解您的需求。像和团队中的初级开发者交流一样和它交谈会有帮助。
+    
+    > **提示**
+> 
+> 给OpenCode充足的上下文和示例来帮助它理解您的需求。
+
+2. **迭代计划**
+    
+    一旦它给出了计划，您可以提供反馈或添加更多细节。
+    
+    ```
+    我们希望使用我之前使用过的设计来设计这个新屏幕。[图像 #1] 看看这个图像并使用它作为参考。
+    ```
+    
+    > **提示**
+> 
+> 将图像拖放到终端中以将其添加到提示中。
+    
+    OpenCode可以扫描您给它的任何图像并将其添加到提示中。您可以通过将图像拖放到终端中来做到这一点。
+
+3. **构建功能**
+    
+    一旦您对计划感到满意，再次按**Tab**键切换回*构建模式*。
+    
+    ```
+    <TAB>
+    ```
+    
+    并要求它进行更改。
+    
+    ```
+    听起来不错！继续进行更改。
+    ```
+
+### 进行更改
+
+对于更直接的更改，您可以要求OpenCode直接构建它，而无需先查看计划。
+
+```
+我们需要在/settings路由中添加身份验证。
+看看@packages/functions/src/notes.ts中这是如何处理的，
+并在@packages/functions/src/settings.ts中实现相同的逻辑
+```
+
+您要确保提供足够的细节，以便OpenCode做出正确的更改。
+
+### 撤销更改
+
+假设您要求OpenCode进行一些更改。
+
+```
+可以重构@packages/functions/src/api/index.ts中的函数吗？
+```
+
+但您意识到这不是您想要的。您**可以撤销**使用`/undo`命令的更改。
+
+```
+/undo
+```
+
+OpenCode现在将撤销您所做的更改并再次显示您的原始消息。
+
+```
+可以重构@packages/functions/src/api/index.ts中的函数吗？
+```
+
+从这里您可以调整提示并要求OpenCode重试。
+
+> **提示**
+> 
+> 您可以运行多次`/undo`来撤销多个更改。
+
+或者您**可以重做**使用`/redo`命令的更改。
+
+```
+/redo
+```
+
+---
+
+## 分享
+
+您与OpenCode的对话可以[与您的团队分享](/docs/share/)。
+
+```
+/share
+```
+
+这将创建当前对话的链接并将其复制到您的剪贴板。
+
+> **注意**
+> 
+> 对话默认不分享。
+> 
+> [这是一个示例对话](https://opencode.ai/s/4XP1fce5)，其中包含OpenCode。
+
+---
+
+## 自定义
+
+就这样！您现在成为使用OpenCode的专家了。
+
+要使其成为您自己的工具，我们推荐[选择主题](/docs/configure/themes/)、[自定义快捷键](/docs/configure/keybinds/)、[配置代码格式化工具](/docs/configure/formatters/)、[创建自定义命令](/docs/configure/commands/)或使用[OpenCode配置](/docs/config/)进行其他操作。
+
+---
+
+<CardGrid stagger="animation">
+	<Card title="快速开始" icon="add">
+		安装并配置OpenCode开始使用
+	</Card>
+	<Card title="添加功能" icon="pencil">
+		要求OpenCode添加新功能或修复bug
+	</Card>
+	<Card title="探索代码库" icon="directory">
+		使用@符号导航和探索项目
+	</Card>
+	<Card title="自定义体验" icon="gear">
+		通过主题、命令和快捷键个性化
+	</Card>
+</CardGrid>

@@ -1,0 +1,434 @@
+---
+title: 提供商
+description: 在OpenCode中使用任何LLM提供商
+---
+
+# 提供商
+
+OpenCode使用[AI SDK](https://ai-sdk.dev/)和[Models.dev](https://models.dev/)支持**75+ LLM提供商**，它支持运行本地模型。
+
+要添加提供商，您需要：
+
+1. 使用`/connect`命令添加提供商的API密钥。
+2. 在您的OpenCode配置中配置提供商。
+
+---
+
+### 凭据
+
+当您使用`/connect`命令添加提供商的API密钥时，它们存储在`~/.local/share/opencode/auth.json`中。
+
+---
+
+### 配置
+
+您可以通过OpenCode配置中的`provider`部分自定义提供商。
+
+#### 基础URL
+
+您可以通过设置`baseURL`选项自定义任何提供商的API端点。使用代理服务或自定义端点时，这很有用。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "anthropic": {
+      "options": {
+        "baseURL": "https://api.anthropic.com/v1"
+      }
+    }
+  }
+}
+```
+
+---
+
+## OpenCode Zen
+
+OpenCode Zen是由OpenCode团队提供的模型列表，这些模型已经过测试和验证，与OpenCode配合良好。[了解更多](/docs/usage/zen/)。
+
+> **提示**
+> 
+> 如果您是新手，我们建议从OpenCode Zen开始。
+
+1. 在TUI中运行`/connect`命令，选择opencode，然后访问[opencode.ai/auth](https://opencode.ai/auth)。
+    
+    ```
+    /connect
+    ```
+    
+2. 注册登录，添加您的账单信息，然后复制API密钥。
+    
+3. 粘贴您的API密钥。
+    
+    ```
+    ┌ API key││└ enter
+    ```
+    
+4. 在TUI中运行`/models`命令查看我们推荐的模型列表。
+    
+    ```
+    /models
+    ```
+    
+
+它在OpenCode中就像任何其他提供商一样工作，并且使用完全是可选的。
+
+---
+
+## 目录
+
+让我们详细了解一些提供商。如果您想要添加提供商到列表中，请随时提交PR。
+
+> **注意**
+> 
+> 这里没有看到提供商？提交PR。
+
+### 302.AI
+
+1. 前往[302.AI控制台](https://302.ai/)，创建账户并生成API密钥。
+    
+2. 运行`/connect`命令并搜索**302.AI**。
+    
+    ```
+    /connect
+    ```
+    
+3. 输入您的302.AI API密钥。
+    
+    ```
+    ┌ API key││└ enter
+    ```
+    
+4. 运行`/models`命令选择模型。
+    
+    ```
+    /models
+    ```
+    
+
+### Amazon Bedrock
+
+要与OpenCode一起使用Amazon Bedrock：
+
+1. 前往Amazon Bedrock控制台中的**模型目录**并请求访问您想要的模型。
+    
+    > **提示**
+> 
+> 您需要在Amazon Bedrock中拥有模型的访问权限。
+    
+2. **配置身份验证**使用以下方法之一：
+    
+    #### 环境变量（快速开始）
+    
+    在运行opencode时设置以下环境变量之一：
+    
+    ```bash
+    # 选项1：使用AWS访问密钥
+    AWS_ACCESS_KEY_ID=XXX AWS_SECRET_ACCESS_KEY=YYY opencode
+    # 选项2：使用命名AWS配置文件
+    AWS_PROFILE=my-profile opencode
+    # 选项3：使用Bedrock承载令牌
+    AWS_BEARER_TOKEN_BEDROCK=XXX opencode
+    ```
+    
+    或将它们添加到您的bash配置文件中：
+    
+    `~/.bash_profile`
+    
+    ```bash
+    export AWS_PROFILE=my-dev-profile
+    export AWS_REGION=us-east-1
+    ```
+    
+    #### 配置文件（推荐）
+    
+    对于项目特定或持久配置，使用`opencode.json`：
+    
+    ```json
+    {
+      "$schema": "https://opencode.ai/config.json",
+      "provider": {
+        "amazon-bedrock": {
+          "options": {
+            "region": "us-east-1",
+            "profile": "my-aws-profile"
+          }
+        }
+      }
+    }
+    ```
+    
+    **可用选项：**
+    
+    - `region` - AWS区域（例如，`us-east-1`、`eu-west-1`）
+    - `profile` - 来自`~/.aws/credentials`的AWS命名配置文件
+    - `endpoint` - 用于VPC端点的自定义端点URL（通用`baseURL`选项的别名）
+    
+    > **提示**
+> 
+> 配置文件选项优先于环境变量。
+    
+    #### 高级：VPC端点
+    
+    如果您正在使用Bedrock的VPC端点：
+    
+    ```json
+    {
+      "$schema": "https://opencode.ai/config.json",
+      "provider": {
+        "amazon-bedrock": {
+          "options": {
+            "region": "us-east-1",
+            "profile": "production",
+            "endpoint": "https://bedrock-runtime.us-east-1.vpce-xxxxx.amazonaws.com"
+          }
+        }
+      }
+    }
+    ```
+    
+    > **注意**
+> 
+> `endpoint`选项是通用`baseURL`选项的别名，使用AWS特定术语。如果同时指定了`endpoint`和`baseURL`，`endpoint`优先。
+    
+    #### 身份验证方法
+    
+    - **`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`**：在AWS控制台中创建IAM用户并生成访问密钥
+    - **`AWS_PROFILE`**：使用来自`~/.aws/credentials`的命名配置文件。首先使用`aws configure --profile my-profile`或`aws sso login`配置
+    - **`AWS_BEARER_TOKEN_BEDROCK`**：从Amazon Bedrock控制台生成长期API密钥
+    - **`AWS_WEB_IDENTITY_TOKEN_FILE` / `AWS_ROLE_ARN`**：用于EKS IRSA（IAM Roles for Service Accounts）或其他具有OIDC联合的Kubernetes环境。当使用服务账户注释时，这些环境变量由Kubernetes自动注入。
+    
+    #### 身份验证优先级
+    
+    Amazon Bedrock使用以下身份验证优先级：
+    
+    1. **承载令牌** - `AWS_BEARER_TOKEN_BEDROCK`环境变量或来自`/connect`命令的令牌
+    2. **AWS凭据链** - 配置文件、访问密钥、共享凭据、IAM角色、Web身份令牌（EKS IRSA）、实例元数据
+    
+    > **注意**
+> 
+> 当设置了承载令牌时（通过`/connect`或`AWS_BEARER_TOKEN_BEDROCK`），它优先于所有AWS凭据方法，包括配置的配置文件。
+
+3. 运行`/models`命令选择您想要的模型。
+    
+    ```
+    /models
+    ```
+    
+
+### Anthropic
+
+我们建议注册[Claude Pro](https://www.anthropic.com/news/claude-pro)或[Max](https://www.anthropic.com/max)。
+
+1. 注册后，运行`/connect`命令并选择Anthropic。
+    
+    ```
+    /connect
+    ```
+    
+2. 在这里您可以选择**Claude Pro/Max**选项，它将打开您的浏览器并要求您进行身份验证。
+    
+    ```
+    ┌ Select auth method
+    │
+    │ Claude Pro/Max
+    │ Create an API Key
+    │ Manually enter API Key
+    └
+    ```
+    
+3. 现在当您使用`/models`命令时，所有Anthropic模型都应该可用。
+    
+    ```
+    /models
+    ```
+    
+
+#### 使用API密钥
+
+如果您没有Pro/Max订阅，也可以选择**创建API密钥**。它也会打开您的浏览器并要求您登录Anthropic并给您一个可以粘贴到终端中的代码。
+
+或者如果您已有API密钥，可以选择**手动输入API密钥**并将其粘贴到终端中。
+
+### Azure OpenAI
+
+> **注意**
+> 
+> 如果您遇到"对不起，但我无法协助该请求"错误，请尝试将内容过滤器从**DefaultV2**更改为**Default**在您的Azure资源中。
+
+1. 前往[Azure门户](https://portal.azure.com/)并创建一个**Azure OpenAI**资源。您将需要：
+    
+    - **资源名称**：这成为您的API端点的一部分（`https://RESOURCE_NAME.openai.azure.com/`）
+    - **API密钥**：来自您资源的`KEY 1`或`KEY 2`
+2. 前往[Azure AI Foundry](https://ai.azure.com/)并部署一个模型。
+    
+    > **注意**
+> 
+> 部署名称必须与模型名称匹配，opencode才能正常工作。
+    
+3. 运行`/connect`命令并搜索**Azure**。
+    
+    ```
+    /connect
+    ```
+    
+4. 输入您的API密钥。
+    
+    ```
+    ┌ API key
+    │
+    │└ enter
+    ```
+    
+5. 将您的资源名称设置为环境变量：
+    
+    ```bash
+    AZURE_RESOURCE_NAME=XXX opencode
+    ```
+    
+    或将其添加到您的bash配置文件中：
+    
+    `~/.bash_profile`
+    
+    ```bash
+    export AZURE_RESOURCE_NAME=XXX
+    ```
+    
+6. 运行`/models`命令选择您部署的模型。
+    
+    ```
+    /models
+    ```
+    
+
+### 本地模型 (Ollama)
+
+您可以通过Ollama配置opencode使用本地模型。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama (local)",
+      "options": {
+        "baseURL": "http://localhost:11434/v1"
+      },
+      "models": {
+        "llama2": {
+          "name": "Llama 2"
+        }
+      }
+    }
+  }
+}
+```
+
+在这个例子中：
+
+- `ollama`是自定义提供商ID。这可以是任何您想要的字符串。
+- `npm`指定要用于此提供商的包。这里，`@ai-sdk/openai-compatible`用于任何OpenAI兼容的API。
+- `name`是UI中提供商的显示名称。
+- `options.baseURL`是本地服务器的端点。
+- `models`是模型ID到其配置的映射。模型名称将显示在模型选择列表中。
+
+> **提示**
+> 
+> 如果工具调用不工作，请尝试增加Ollama中的`num_ctx`。从16k - 32k左右开始。
+
+---
+
+## 自定义提供商
+
+要添加任何**OpenAI兼容**的提供商，这些提供商未在`/connect`命令中列出：
+
+> **提示**
+> 
+> 您可以将任何OpenAI兼容的提供商与opencode一起使用。大多数现代AI提供商都提供OpenAI兼容的API。
+
+1. 运行`/connect`命令并滚动到**其他**。
+    
+    ```bash
+    $ /connect
+    ┌  Add credential
+    │◆  Select provider
+    │  ...
+    │  ● Other
+    └
+    ```
+    
+2. 输入提供商的唯一ID。
+    
+    ```bash
+    $ /connect
+    ┌  Add credential
+    │◇  Enter provider id
+    │  myprovider
+    └
+    ```
+    
+    > **注意**
+> 
+> 选择一个令人难忘的ID，您将在配置文件中使用它。
+    
+3. 输入您提供商的API密钥。
+    
+    ```bash
+    $ /connect
+    ┌  Add credential
+    │▲  This only stores a credential for myprovider - you will need to configure it in opencode.json, check out docs for examples.
+    │◇  Enter your API key
+    │  sk-...
+    └
+    ```
+    
+4. 创建或更新您项目目录中的`opencode.json`文件：
+    
+    ```json
+    {
+      "$schema": "https://opencode.ai/config.json",
+      "provider": {
+        "myprovider": {
+          "npm": "@ai-sdk/openai-compatible",
+          "name": "My AI Provider Display Name",
+          "options": {
+            "baseURL": "https://api.myprovider.com/v1"
+          },
+          "models": {
+            "my-model-name": {
+              "name": "My Model Display Name"
+            }
+          }
+        }
+      }
+    }
+    ```
+    
+    配置选项如下：
+    
+    - **npm**：要使用的AI SDK包，OpenAI兼容提供商使用`@ai-sdk/openai-compatible`
+    - **name**：UI中的显示名称。
+    - **models**：可用模型。
+    - **options.baseURL**：API端点URL。
+    - **options.apiKey**：可选设置API密钥，如果不使用身份验证。
+    - **options.headers**：可选设置自定义标头。
+    
+5. 运行`/models`命令，您的自定义提供商和模型将出现在选择列表中。
+
+---
+
+## 故障排除
+
+如果您在配置提供商时遇到麻烦，请检查以下内容：
+
+1. **检查身份验证设置**：运行`opencode auth list`查看提供商的凭据是否已添加到您的配置中。
+    
+    这不适用于像Amazon Bedrock这样依赖其环境变量进行身份验证的提供商。
+    
+2. 对于自定义提供商，检查opencode配置并：
+    
+    - 确保在`/connect`命令中使用的提供商ID与您opencode配置中的ID匹配。
+    - 为提供商使用正确的npm包。例如，为Cerebras使用`@ai-sdk/cerebras`，为所有其他OpenAI兼容提供商使用`@ai-sdk/openai-compatible`。
+    - 在`options.baseURL`字段中检查是否使用了正确的API端点。

@@ -1,0 +1,382 @@
+---
+title: 主题
+description: 选择内置主题或定义您自己的主题
+---
+
+# 主题
+
+选择内置主题或定义您自己的主题。
+
+使用OpenCode，您可以从几个内置主题中选择，使用适应您终端主题的主题，或定义您自己的自定义主题。
+
+默认情况下，OpenCode使用我们自己的`opencode`主题。
+
+---
+
+## 终端要求
+
+为了主题以其完整的调色板正确显示，您的终端必须支持**truecolor**（24位颜色）。大多数现代终端默认支持此功能，但您可能需要启用它：
+
+- **检查支持**：运行`echo $COLORTERM` - 它应该输出`truecolor`或`24bit`
+- **启用truecolor**：在您的shell配置文件中设置环境变量`COLORTERM=truecolor`
+- **终端兼容性**：确保您的终端模拟器支持24位颜色（大多数现代终端如iTerm2、Alacritty、Kitty、Windows Terminal和最新版本的GNOME Terminal都支持）
+
+没有truecolor支持，主题可能以减少的颜色精度显示或回退到最近的256色近似。
+
+---
+
+## 内置主题
+
+OpenCode有几个内置主题。
+
+| 名称 | 描述 |
+|------|----------|
+| `system` | 适应您终端的背景颜色 |
+| `tokyonight` | 基于[Tokyonight](https://github.com/folke/tokyonight.nvim)主题 |
+| `everforest` | 基于[Everforest](https://github.com/sainnhe/everforest)主题 |
+| `ayu` | 基于[Ayu](https://github.com/ayu-theme)暗色主题 |
+| `catppuccin` | 基于[Catppuccin](https://github.com/catppuccin)主题 |
+| `catppuccin-macchiato` | 基于[Catppuccin](https://github.com/catppuccin)主题 |
+| `gruvbox` | 基于[Gruvbox](https://github.com/morhetz/gruvbox)主题 |
+| `kanagawa` | 基于[Kanagawa](https://github.com/rebelot/kanagawa.nvim)主题 |
+| `nord` | 基于[Nord](https://github.com/nordtheme/nord)主题 |
+| `matrix` | 黑客风格绿底黑字主题 |
+| `one-dark` | 基于[Atom One](https://github.com/Th3Whit3Wolf/one-nvim)暗色主题 |
+
+我们还在不断添加新主题。
+
+---
+
+## 系统主题
+
+`system`主题设计为自动适应您终端的颜色方案。与传统使用固定颜色的主题不同，*system*主题：
+
+- **生成灰度**：根据您终端的背景颜色创建自定义灰度，确保最佳对比度。
+- **使用ANSI颜色**：利用标准ANSI颜色（0-15）进行语法高亮和UI元素，这些颜色尊重您终端的调色板。
+- **保留终端默认**：对文本和背景颜色使用`none`以维护您终端的原生外观。
+
+系统主题适用于：
+
+- 希望OpenCode匹配其终端外观的用户
+- 使用自定义终端配色方案的用户
+- 偏好在所有终端应用中保持一致外观的用户
+
+---
+
+## 使用主题
+
+您可以通过使用`/theme`命令调出主题选择来选择主题。或者您可以在您的[配置](/docs/config/)中指定它。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "theme": "tokyonight"
+}
+```
+
+---
+
+## 自定义主题
+
+OpenCode支持一个灵活的基于JSON的主题系统，允许用户轻松创建和自定义主题。
+
+---
+
+### 层次结构
+
+主题从多个目录加载，遵循以下顺序，其中后期目录覆盖早期目录：
+
+1. **内置主题** - 这些嵌入在二进制文件中
+2. **用户配置目录** - 在`~/.config/opencode/themes/*.json`或`$XDG_CONFIG_HOME/opencode/themes/*.json`中定义
+3. **项目根目录** - 在`<project-root>/.opencode/themes/*.json`中定义
+4. **当前工作目录** - 在`./.opencode/themes/*.json`中定义
+
+如果多个目录包含同名的主题，将使用来自目录优先级更高的主题。
+
+---
+
+### 创建主题
+
+要创建自定义主题，在主题目录之一中创建JSON文件。
+
+对于用户范围的主题：
+
+```bash
+mkdir -p ~/.config/opencode/themes
+vim ~/.config/opencode/themes/my-theme.json
+```
+
+对于项目特定主题：
+
+```bash
+mkdir -p .opencode/themes
+vim .opencode/themes/my-theme.json
+```
+
+---
+
+### JSON格式
+
+主题使用灵活的JSON格式，支持：
+
+- **十六进制颜色**：`"#ffffff"`
+- **ANSI颜色**：`3`（0-255）
+- **颜色引用**：`"primary"`或自定义定义
+- **暗色/亮色变体**：`{"dark": "#000", "light": "#fff"}`
+- **无颜色**：`"none"` - 使用终端的默认颜色或透明
+
+---
+
+### 颜色定义
+
+`defs`部分是可选的，它允许您定义可以在主题中引用的可重用颜色。
+
+---
+
+### 终端默认
+
+特殊值`"none"`可以用于任何颜色以继承终端的默认颜色。这对于创建与您终端配色方案无缝融合的主题特别有用：
+
+- `"text": "none"` - 使用终端的默认前景颜色
+- `"background": "none"` - 使用终端的默认背景颜色
+
+---
+
+### 示例
+
+这里是一个自定义主题的示例：
+
+```json
+{
+  "$schema": "https://opencode.ai/theme.json",
+  "defs": {
+    "nord0": "#2E3440",
+    "nord1": "#3B4252",
+    "nord2": "#434C5E",
+    "nord3": "#4C566A",
+    "nord4": "#D8DEE9",
+    "nord5": "#E5E9F0",
+    "nord6": "#ECEFF4",
+    "nord7": "#8FBCBB",
+    "nord8": "#88C0D0",
+    "nord9": "#81A1C1",
+    "nord10": "#5E81AC",
+    "nord11": "#BF616A",
+    "nord12": "#D08770",
+    "nord13": "#EBCB8B",
+    "nord14": "#A3BE8C",
+    "nord15": "#B48EAD"
+  },
+  "theme": {
+    "primary": {
+      "dark": "nord8",
+      "light": "nord10"
+    },
+    "secondary": {
+      "dark": "nord9",
+      "light": "nord9"
+    },
+    "accent": {
+      "dark": "nord7",
+      "light": "nord7"
+    },
+    "error": {
+      "dark": "nord11",
+      "light": "nord11"
+    },
+    "warning": {
+      "dark": "nord12",
+      "light": "nord12"
+    },
+    "success": {
+      "dark": "nord14",
+      "light": "nord14"
+    },
+    "info": {
+      "dark": "nord8",
+      "light": "nord10"
+    },
+    "text": {
+      "dark": "nord4",
+      "light": "nord0"
+    },
+    "textMuted": {
+      "dark": "nord3",
+      "light": "nord1"
+    },
+    "background": {
+      "dark": "nord0",
+      "light": "nord6"
+    },
+    "backgroundPanel": {
+      "dark": "nord1",
+      "light": "nord5"
+    },
+    "backgroundElement": {
+      "dark": "nord1",
+      "light": "nord4"
+    },
+    "border": {
+      "dark": "nord2",
+      "light": "nord3"
+    },
+    "borderActive": {
+      "dark": "nord3",
+      "light": "nord2"
+    },
+    "borderSubtle": {
+      "dark": "nord2",
+      "light": "nord3"
+    },
+    "diffAdded": {
+      "dark": "nord14",
+      "light": "nord14"
+    },
+    "diffRemoved": {
+      "dark": "nord11",
+      "light": "nord11"
+    },
+    "diffContext": {
+      "dark": "nord3",
+      "light": "nord3"
+    },
+    "diffHunkHeader": {
+      "dark": "nord3",
+      "light": "nord3"
+    },
+    "diffHighlightAdded": {
+      "dark": "nord14",
+      "light": "nord14"
+    },
+    "diffHighlightRemoved": {
+      "dark": "nord11",
+      "light": "nord11"
+    },
+    "diffAddedBg": {
+      "dark": "#3B4252",
+      "light": "#E5E9F0"
+    },
+    "diffRemovedBg": {
+      "dark": "#3B4252",
+      "light": "#E5E9F0"
+    },
+    "diffContextBg": {
+      "dark": "nord1",
+      "light": "nord5"
+    },
+    "diffLineNumber": {
+      "dark": "nord2",
+      "light": "nord4"
+    },
+    "diffAddedLineNumberBg": {
+      "dark": "#3B4252",
+      "light": "#E5E9F0"
+    },
+    "diffRemovedLineNumberBg": {
+      "dark": "#3B4252",
+      "light": "#E5E9F0"
+    },
+    "markdownText": {
+      "dark": "nord4",
+      "light": "nord0"
+    },
+    "markdownHeading": {
+      "dark": "nord8",
+      "light": "nord10"
+    },
+    "markdownLink": {
+      "dark": "nord9",
+      "light": "nord9"
+    },
+    "markdownLinkText": {
+      "dark": "nord7",
+      "light": "nord7"
+    },
+    "markdownCode": {
+      "dark": "nord14",
+      "light": "nord14"
+    },
+    "markdownBlockQuote": {
+      "dark": "nord3",
+      "light": "nord3"
+    },
+    "markdownEmph": {
+      "dark": "nord12",
+      "light": "nord12"
+    },
+    "markdownStrong": {
+      "dark": "nord13",
+      "light": "nord13"
+    },
+    "markdownHorizontalRule": {
+      "dark": "nord3",
+      "light": "nord3"
+    },
+    "markdownListItem": {
+      "dark": "nord8",
+      "light": "nord10"
+    },
+    "markdownListEnumeration": {
+      "dark": "nord7",
+      "light": "nord7"
+    },
+    "markdownImage": {
+      "dark": "nord9",
+      "light": "nord9"
+    },
+    "markdownImageText": {
+      "dark": "nord7",
+      "light": "nord7"
+    },
+    "markdownCodeBlock": {
+      "dark": "nord4",
+      "light": "nord0"
+    },
+    "syntaxComment": {
+      "dark": "nord3",
+      "light": "nord3"
+    },
+    "syntaxKeyword": {
+      "dark": "nord9",
+      "light": "nord9"
+    },
+    "syntaxFunction": {
+      "dark": "nord8",
+      "light": "nord8"
+    },
+    "syntaxVariable": {
+      "dark": "nord7",
+      "light": "nord7"
+    },
+    "syntaxString": {
+      "dark": "nord14",
+      "light": "nord14"
+    },
+    "syntaxNumber": {
+      "dark": "nord15",
+      "light": "nord15"
+    },
+    "syntaxType": {
+      "dark": "nord7",
+      "light": "nord7"
+    },
+    "syntaxOperator": {
+      "dark": "nord9",
+      "light": "nord9"
+    },
+    "syntaxPunctuation": {
+      "dark": "nord4",
+      "light": "nord0"
+    }
+  }
+}
+```
+
+在这个例子中：
+
+- `defs`部分定义了可重用的Nord调色板颜色
+- `theme`部分包含了所有UI元素的颜色定义
+- 每个颜色都可以指定暗色和亮色变体
+- 支持特殊值如`"none"`用于透明效果
+
+您可以根据自己的喜好调整这些值来创建个性化的主题。

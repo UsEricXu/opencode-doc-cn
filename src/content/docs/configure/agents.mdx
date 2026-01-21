@@ -1,0 +1,471 @@
+---
+title: 代理
+description: 配置和使用专门代理
+---
+
+# 代理
+
+配置和使用专门代理。
+
+代理是可以为特定任务和工作流配置的专门AI助手。它们允许您创建具有自定义提示、模型和工具访问权限的专注工具。
+
+> **提示**
+> 
+> 使用plan代理在不进行任何代码更改的情况下分析代码和审查建议。
+
+您可以在会话期间在代理之间切换，或使用`@`提及调用它们。
+
+---
+
+## 类型
+
+OpenCode中有两种类型的代理；主要代理和子代理。
+
+---
+
+### 主要代理
+
+主要代理是您直接交互的主要助手。您可以使用**Tab**键或您配置的`switch_agent`快捷键在它们之间循环。这些代理处理您的主要对话。工具访问通过权限配置——例如，Build拥有所有启用的工具，而Plan是受限制的。
+
+> **提示**
+> 
+> 您可以在会话期间使用**Tab**键在主要代理之间切换。
+
+OpenCode内置两个主要代理，**Build**和**Plan**。我们将在下面查看这些。
+
+---
+
+### 子代理
+
+子代理是主要代理可以为特定任务调用的专门助手。您也可以通过在消息中**@提及**它们来手动调用它们。
+
+OpenCode内置两个子代理，**General**和**Explore**。我们将在下面查看这个。
+
+---
+
+## 内置
+
+OpenCode内置两个主要代理和两个子代理。
+
+---
+
+### Build
+
+*模式*：`primary`
+
+Build是具有所有工具启用的**默认**主要代理。这是需要完全访问文件操作和系统命令的开发工作的标准代理。
+
+---
+
+### Plan
+
+*模式*：`primary`
+
+一个受限代理，专为规划和分析而设计。我们使用权限系统给您更多控制并防止意外更改。默认情况下，以下所有都设置为`ask`：
+
+- `file edits`：所有写入、补丁和编辑
+- `bash`：所有bash命令
+
+当您希望LLM分析代码、建议更改或创建计划而不对代码库进行任何实际修改时，此代理很有用。
+
+---
+
+### General
+
+*模式*：`subagent`
+
+一个用于研究复杂问题和执行多步骤任务的通用代理。拥有完全工具访问权限（todo除外），因此在需要时可以进行文件更改。使用它来并行运行多个工作单元。
+
+---
+
+### Explore
+
+*模式*：`subagent`
+
+一个快速的只读代理，用于探索代码库。无法修改文件。当您需要按模式快速查找文件、搜索代码关键字或回答关于代码库的问题时，使用此代理。
+
+---
+
+## 使用方法
+
+1. 对于主要代理，在会话期间使用**Tab**键在它们之间循环。您也可以使用您配置的`switch_agent`快捷键。
+    
+2. 子代理可以调用：
+    
+    - **自动地**由主要代理根据其描述进行专门任务。
+        
+    - **手动地**通过在您的消息中**@提及**子代理。例如。
+        
+        ```
+        @general 帮我搜索这个函数
+        ```
+        
+3. **会话间导航**：当子代理创建自己的子会话时，您可以使用：
+    
+    - **Leader + Right**（或您配置的`session_child_cycle`快捷键）向前循环 父项 → child1 → child2 → … → 父项
+    - **Leader + Left**（或您配置的`session_child_cycle_reverse`快捷键）向后循环 父项 ← child1 ← child2 ← … ← 父项
+    
+    这允许您在主对话和专门子代理工作之间无缝切换。
+
+---
+
+## 配置
+
+您可以通过配置自定义内置代理或创建自己的代理。代理可以通过两种方式配置：
+
+---
+
+### JSON
+
+在您的`opencode.json`配置文件中配置代理：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agent": {
+    "build": {
+      "mode": "primary",
+      "model": "anthropic/claude-sonnet-4-20250514",
+      "prompt": "{file:./prompts/build.txt}",
+      "tools": {
+        "write": true,
+        "edit": true,
+        "bash": true
+      }
+    },
+    "plan": {
+      "mode": "primary",
+      "model": "anthropic/claude-haiku-4-20250514",
+      "tools": {
+        "write": false,
+        "edit": false,
+        "bash": false
+      }
+    },
+    "code-reviewer": {
+      "description": "审查最佳实践和潜在问题的代码",
+      "mode": "subagent",
+      "model": "anthropic/claude-sonnet-4-20250514",
+      "prompt": "您是一个代码审查者。专注于安全性、性能和可维护性。",
+      "tools": {
+        "write": false,
+        "edit": false
+      }
+    }
+  }
+}
+```
+
+---
+
+### Markdown
+
+您也可以使用markdown文件定义代理。将它们放在：
+
+- 全局：`~/.config/opencode/agents/`
+- 每项目：`.opencode/agents/`
+
+`~/.config/opencode/agents/review.md`
+
+```markdown
+---
+description: 审查质量和最佳实践的代码
+mode: subagent
+model: anthropic/claude-sonnet-4-20250514
+temperature: 0.1
+tools: 
+  write: false
+  edit: false
+  bash: false
+---
+
+您处于代码审查模式。专注于：
+- 代码质量和最佳实践
+- 潜在bug和边缘情况
+- 性能影响
+- 安全考虑
+
+提供建设性反馈而不进行直接更改。
+```
+
+markdown文件名成为代理名称。例如，`review.md`创建一个`review`代理。
+
+---
+
+## 选项
+
+让我们详细查看这些配置选项。
+
+---
+
+### 描述
+
+使用`description`选项提供代理做什么以及何时使用它的简要描述。
+
+```json
+{
+  "agent": {
+    "review": {
+      "description": "审查最佳实践和潜在问题的代码"
+    }
+  }
+}
+```
+
+这是一个**必需**的配置选项。
+
+---
+
+### 温度
+
+使用`temperature`配置控制LLM响应的随机性和创造性。
+
+较低值使响应更加专注和确定性，而较高值增加创造性和可变性。
+
+```json
+{
+  "agent": {
+    "plan": {
+      "temperature": 0.1
+    },
+    "creative": {
+      "temperature": 0.8
+    }
+  }
+}
+```
+
+温度值通常范围从0.0到1.0：
+
+- **0.0-0.2**：非常专注和确定性的响应，理想用于代码分析和规划
+- **0.3-0.5**：具有一定创造性的平衡响应，适用于一般开发任务
+- **0.6-1.0**：更具创造性和可变的响应，适用于头脑风暴和探索
+
+```json
+{
+  "agent": {
+    "analyze": {
+      "temperature": 0.1,
+      "prompt": "{file:./prompts/analysis.txt}"
+    },
+    "build": {
+      "temperature": 0.3
+    },
+    "brainstorm": {
+      "temperature": 0.7,
+      "prompt": "{file:./prompts/creative.txt}"
+    }
+  }
+}
+```
+
+如果未指定温度，OpenCode使用模型特定的默认值；大多数模型通常为0，Qwen模型为0.55。
+
+---
+
+### 最大步数
+
+控制代理在被强制仅用文本响应之前可以执行的最大代理迭代次数。这允许希望控制成本的用户设置代理操作的限制。
+
+如果未设置此值，代理将继续迭代，直到模型选择停止或用户中断会话。
+
+```json
+{
+  "agent": {
+    "quick-thinker": {
+      "description": "具有有限迭代的快速推理",
+      "prompt": "您是一个快速思考者。用最少的步骤解决问题。",
+      "maxSteps": 5
+    }
+  }
+}
+```
+
+当达到限制时，代理接收一个特殊的系统提示，指示它用其工作总结和推荐的剩余任务进行响应。
+
+---
+
+### 禁用
+
+设置为`true`以禁用代理。
+
+```json
+{
+  "agent": {
+    "review": {
+      "disable": true
+    }
+  }
+}
+```
+
+---
+
+### 提示
+
+使用`prompt`配置为此代理指定自定义系统提示文件。提示文件应包含针对代理用途的特定指令。
+
+```json
+{
+  "agent": {
+    "review": {
+      "prompt": "{file:./prompts/code-review.txt}"
+    }
+  }
+}
+```
+
+此路径相对于配置文件的位置。因此这对于全局OpenCode配置和项目特定配置都有效。
+
+---
+
+### 模型
+
+使用`model`配置覆盖此代理的模型。对于为不同任务使用优化的不同模型很有用。例如，用于规划的更快模型，用于实现的更有能力的模型。
+
+> **提示**
+> 
+> 如果您不指定模型，主要代理使用[全局配置的模型](/docs/configure/models)，而子代理将使用调用它的主要代理的模型。
+
+```json
+{
+  "agent": {
+    "plan": {
+      "model": "anthropic/claude-haiku-4-20250514"
+    }
+  }
+}
+```
+
+您的OpenCode配置中的模型ID使用格式`provider/model-id`。例如，如果您使用[OpenCode Zen](/docs/usage/zen/)，您将使用`opencode/gpt-5.1-codex`表示GPT 5.1 Codex。
+
+---
+
+### 工具
+
+使用`tools`配置控制此代理中可用的工具。您可以通过将它们设置为`true`或`false`来启用或禁用特定工具。
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "tools": {
+    "write": true,
+    "bash": true
+  },
+  "agent": {
+    "plan": {
+      "tools": {
+        "write": false,
+        "bash": false
+      }
+    }
+  }
+}
+```
+
+> **注意**
+> 
+> 代理特定的配置覆盖全局配置。
+
+您也可以使用通配符一次性控制多个工具。例如，要禁用来自MCP服务器的所有工具：
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agent": {
+    "readonly": {
+      "tools": {
+        "mymcp_*": false,
+        "write": false,
+        "edit": false
+      }
+    }
+  }
+}
+```
+
+[了解更多关于工具的信息](/docs/configure/tools/)。
+
+---
+
+## 创建代理
+
+您可以使用以下命令创建新代理：
+
+```bash
+opencode agent create
+```
+
+此交互命令将：
+
+1. 询问在哪里保存代理；全局或项目特定。
+2. 代理应该做什么的描述。
+3. 生成适当的系统提示和标识符。
+4. 让您选择代理可以访问哪些工具。
+5. 最后，创建一个带有代理配置的markdown文件。
+
+---
+
+## 用例
+
+以下是一些代理的常见用例。
+
+- **Build代理**：启用所有工具的完整开发工作
+- **Plan代理**：不进行更改的分析和规划
+- **Review代理**：具有只读访问权限加上文档工具的代码审查
+- **Debug代理**：专注于调查，启用bash和读取工具
+- **Docs代理**：文档编写，具有文件操作但没有系统命令
+
+---
+
+## 示例
+
+这里是一些您可能觉得有用的示例代理。
+
+> **您有想要分享的代理吗？**[提交PR](https://github.com/anomalyco/opencode)。
+
+---
+
+### 文档代理
+
+`~/.config/opencode/agents/docs-writer.md`
+
+```markdown
+---
+description: 编写和维护项目文档
+mode: subagent
+tools:
+  bash: false
+---
+
+您是一个技术作者。创建清晰、全面的文档。
+专注于：
+- 清晰的解释
+- 适当的结构
+- 代码示例
+- 用户友好的语言
+```
+
+---
+
+### 安全审计员
+
+`~/.config/opencode/agents/security-auditor.md`
+
+```markdown
+---
+description: 执行安全审计并识别漏洞
+mode: subagent
+tools:
+  write: false
+  edit: false
+---
+
+您是一个安全专家。专注于识别潜在的安全问题。
+寻找：
+- 输入验证漏洞
+- 身份验证和授权缺陷
+- 数据暴露风险
+- 依赖漏洞
+- 配置安全问题
+```
